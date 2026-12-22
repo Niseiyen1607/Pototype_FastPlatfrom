@@ -1,4 +1,5 @@
 using UnityEngine;
+using System;
 
 public class WallRunning : MonoBehaviour
 {
@@ -19,7 +20,6 @@ public class WallRunning : MonoBehaviour
     public float wallJumpSideForce = 12f;
     public float exitWallTime = 0.25f;
 
-    [Header("Références")]
     public Transform orientation;
 
     private Rigidbody rb;
@@ -35,6 +35,8 @@ public class WallRunning : MonoBehaviour
 
     public bool IsWallLeft => wallLeft;
     public bool IsWallRight => wallRight;
+
+    public event Action OnWallJump;
 
     void Start()
     {
@@ -158,6 +160,8 @@ public class WallRunning : MonoBehaviour
 
         Vector3 forceToApply = transform.up * wallJumpUpForce + wallNormal * wallJumpSideForce;
         rb.AddForce(forceToApply, ForceMode.Impulse);
+
+        OnWallJump?.Invoke();
     }
 
     private void OnDrawGizmosSelected()

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -43,29 +44,44 @@ public class PlayerMovement : MonoBehaviour
     private CapsuleCollider col;
     private Vector3 moveDirection;
 
+    // États
     [HideInInspector] public bool isWallRunning;
     private bool isGrounded;
+    private bool wasGrounded;
     private bool isCrouching;
     private bool isSliding;
     private bool exitingSlope;
 
+    // Timers & Atterrissage
     private float coyoteCounter;
     private float jumpBufferCounter;
     private float exitSlopeTimer;
     private float slideCooldownTimer;
+    private float lastAirVelY;
 
+    // Pentes
     private RaycastHit slopeHit;
 
+    // Hitbox valeurs
     private readonly float standHeight = 2f;
     private readonly float crouchHeight = 1f;
     private readonly float crouchCenterY = -0.5f;
 
+    // Input System
     private InputAction moveAction;
     private InputAction jumpAction;
     private InputAction crouchAction;
 
+    // Événements & propriétés pour la caméra et les particules
+    public event Action OnJump;
+    public event Action<float> OnLand;
+
     public Vector2 MoveInput => moveAction != null ? moveAction.ReadValue<Vector2>() : Vector2.zero;
     public bool JumpPressedThisFrame => jumpAction != null && jumpAction.WasPressedThisFrame();
+    public bool IsGrounded => isGrounded;
+    public bool IsSliding => isSliding;
+    public bool IsCrouching => isCrouching;
+    public float HorizontalSpeed => rb != null ? new Vector3(rb.linearVelocity.x, 0f, rb.linearVelocity.z).magnitude : 0f;
 
     void OnEnable()
     {
@@ -131,6 +147,17 @@ public class PlayerMovement : MonoBehaviour
     private void CheckGround()
     {
         isGrounded = Physics.CheckSphere(groundCheck.position, groundRadius, groundMask);
+
+        if (!isGrounded)
+        {
+            lastAirVelY = rb.linearVelocity.y;
+        }
+        else if (!wasGrounded && lastAirVelY < -3.5f)
+        {
+            OnLand?.Invoke(-lastAirVelY);
+        }
+
+        wasGrounded = isGrounded;
     }
 
     private void HandleTimers()
@@ -286,6 +313,7 @@ public class PlayerMovement : MonoBehaviour
             rb.linearVelocity = vel;
 
             rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            OnJump?.Invoke();
 
             coyoteCounter = 0f;
             jumpBufferCounter = 0f;
