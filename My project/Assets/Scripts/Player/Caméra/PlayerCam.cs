@@ -52,6 +52,7 @@ public class PlayerCam : MonoBehaviour
     private float shakeTimer;
     private float shakeIntensity;
     private Vector3 camOriginalLocalPos;
+    private float fovPunchOffset;
 
     void Awake()
     {
@@ -93,6 +94,16 @@ public class PlayerCam : MonoBehaviour
         HandleHeadbob();
         UpdateLandingOffset();
         ApplyCameraOffsets();
+    }
+
+    public void ResetCamera()
+    {
+        xRotation = 0f;
+        yRotation = 0f;
+        currentTilt = 0f;
+        landingDipTimer = 0f;
+        currentLandingY = 0f;
+        shakeTimer = 0f;
     }
 
     private void HandleCameraTilt()
@@ -140,7 +151,8 @@ public class PlayerCam : MonoBehaviour
         if (playerMovement != null && playerMovement.isWallRunning)
             targetFov += wallRunFovBonus;
 
-        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov, Time.deltaTime * fovSmoothSpeed);
+        fovPunchOffset = Mathf.Lerp(fovPunchOffset, 0f, Time.unscaledDeltaTime * 10f);
+        cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, targetFov + fovPunchOffset, Time.unscaledDeltaTime * fovSmoothSpeed);
     }
 
     private void HandleHeadbob()
@@ -203,7 +215,7 @@ public class PlayerCam : MonoBehaviour
         Vector3 shakeOffset = Vector3.zero;
         if (shakeTimer > 0f)
         {
-            shakeTimer -= Time.deltaTime;
+            shakeTimer -= Time.unscaledDeltaTime;
             shakeOffset = Random.insideUnitSphere * shakeIntensity;
         }
 
@@ -215,5 +227,10 @@ public class PlayerCam : MonoBehaviour
     {
         shakeIntensity = intensity;
         shakeTimer = duration;
+    }
+
+    public void FovPunch(float amount)
+    {
+        fovPunchOffset = amount;
     }
 }

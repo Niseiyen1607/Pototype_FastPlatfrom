@@ -44,35 +44,30 @@ public class PlayerMovement : MonoBehaviour
     private CapsuleCollider col;
     private Vector3 moveDirection;
 
-    // États
     [HideInInspector] public bool isWallRunning;
     private bool isGrounded;
     private bool wasGrounded;
     private bool isCrouching;
     private bool isSliding;
     private bool exitingSlope;
+    [HideInInspector] public bool isDashing;
 
-    // Timers & Atterrissage
     private float coyoteCounter;
     private float jumpBufferCounter;
     private float exitSlopeTimer;
     private float slideCooldownTimer;
     private float lastAirVelY;
 
-    // Pentes
     private RaycastHit slopeHit;
 
-    // Hitbox valeurs
     private readonly float standHeight = 2f;
     private readonly float crouchHeight = 1f;
     private readonly float crouchCenterY = -0.5f;
 
-    // Input System
     private InputAction moveAction;
     private InputAction jumpAction;
     private InputAction crouchAction;
 
-    // Événements & propriétés pour la caméra et les particules
     public event Action OnJump;
     public event Action<float> OnLand;
 
@@ -132,7 +127,7 @@ public class PlayerMovement : MonoBehaviour
 
     void FixedUpdate()
     {
-        if (isWallRunning) return;
+        if (isWallRunning || isDashing) return;
 
         MovePlayer();
         ApplyExtraGravity();
@@ -196,7 +191,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void HandleCrouchAndSlide()
     {
-        if (isWallRunning) return;
+        if (isWallRunning || isDashing) return;
 
         bool wantsToCrouch = crouchAction.IsPressed();
 
@@ -401,6 +396,12 @@ public class PlayerMovement : MonoBehaviour
         {
             rb.AddForce(Physics.gravity * (gravityMultiplier - 1f), ForceMode.Acceleration);
         }
+    }
+
+    public void TriggerExitSlope(float duration)
+    {
+        exitingSlope = true;
+        exitSlopeTimer = duration;
     }
 
     private bool OnSlope()

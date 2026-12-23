@@ -72,6 +72,12 @@ public class WallRunning : MonoBehaviour
     private void StateMachine()
     {
         float verticalInput = pm.MoveInput.y;
+        
+        if (pm.isDashing)
+        {
+            if (pm.isWallRunning) StopWallRun();
+            return;
+        }
 
         if ((wallLeft || wallRight) && verticalInput > 0f && AboveGround() && !exitingWall)
         {
